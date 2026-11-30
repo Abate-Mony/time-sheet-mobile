@@ -843,6 +843,16 @@ export default function JobDetailScreen() {
             />
           )}
 
+          {!!job.task?.trim() && (
+            <View style={styles.taskCard}>
+              <View style={styles.noteHeader}>
+                <ListChecks size={15} color="#1D4ED8" />
+                <Text style={styles.taskTitle}>TODAY'S TASK</Text>
+              </View>
+              <Text style={styles.taskBody}>{job.task.trim()}</Text>
+            </View>
+          )}
+
           {!!job.description && (
             <View style={styles.noteCard}>
               <View style={styles.noteHeader}>
@@ -1245,6 +1255,9 @@ const styles = StyleSheet.create({
   infoTextWrap: { flex: 1 },
   infoLabel: { fontSize: 10, color: "#94A3B8", fontWeight: "700", letterSpacing: 0.5 },
   infoValue: { marginTop: 2, fontSize: 14, color: "#1E293B", fontWeight: "600" },
+  taskCard: { padding: 16, borderRadius: 16, backgroundColor: "#EFF6FF", borderWidth: 1, borderColor: "#BFDBFE" },
+  taskTitle: { color: "#1D4ED8", fontSize: 12, fontWeight: "800", letterSpacing: 0.5 },
+  taskBody: { color: "#0F172A", fontSize: 16, lineHeight: 22, fontWeight: "700" },
   noteCard: { padding: 16, borderRadius: 16, backgroundColor: "#FFFBEB", borderWidth: 1, borderColor: "#FDE68A" },
   noteHeader: { flexDirection: "row", alignItems: "center", gap: 7, marginBottom: 8 },
   noteTitle: { color: "#92400E", fontSize: 12, fontWeight: "800", letterSpacing: 0.5 },

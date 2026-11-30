@@ -217,6 +217,8 @@ export interface Job {
   }
   title: string
   description: string
+  /** This day's own task ("Clean room 3"); "" or missing = none */
+  task?: string
   location: string
   address: string
   coordinates?: { lat: number; lng: number }
