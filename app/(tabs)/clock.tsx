@@ -4,7 +4,6 @@ import { openJob } from "@/utils/openJob";
 import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
-
 import { useFocusEffect, useRouter } from "expo-router";
 import {
   Briefcase,
@@ -27,12 +26,15 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+dayjs.extend(utc);
+
+import { FinishShiftSheet } from "@/components/FinishShiftSheet";
 import { NoActiveShift } from "@/components/NoActiveShift";
 import { activeWorkerJob } from "@/utils/activeWorkerJob";
 import {
   changeWorkerJobStaus,
   endWorkerBreak,
-  startWorkerBreak,
+  startWorkerBreak
 } from "@/utils/api-request-functions";
 import customFetch from "@/utils/customFetch";
 import {
@@ -41,10 +43,8 @@ import {
 } from "@/utils/date";
 import { syncOfflineClockQueue } from "@/utils/offlineClockSync";
 import type { CreateJobForm, MyJobsResponse } from "@/utils/types";
+import * as Haptics from "expo-haptics";
 import { useCallback, useEffect, useMemo, useState } from "react";
-
-// job.date is read as UTC midnight of the shift day (see the next-shift query).
-dayjs.extend(utc);
 
 type ClockState = "working" | "break" | "done";
 
@@ -87,6 +87,7 @@ export default function ClockScreen() {
   const [note, setNote] = useState("");
   const [showNote, setShowNote] = useState(false);
   const [isBreakActionLoading, setIsBreakActionLoading] = useState(false);
+  const [showFinishSheet, setShowFinishSheet] = useState(false);
   const [doneSnapshot, setDoneSnapshot] = useState<{
     elapsedSeconds: number;
     breakSeconds: number;
@@ -274,6 +275,7 @@ export default function ClockScreen() {
   };
 
   const finish = async () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setDoneSnapshot({
       elapsedSeconds,
       breakSeconds,
@@ -493,7 +495,7 @@ export default function ClockScreen() {
 
             <Pressable
               style={styles.finishButton}
-              onPress={finish}
+              onPress={() => setShowFinishSheet(true)}
             >
               <Square
                 size={14}
@@ -530,7 +532,7 @@ export default function ClockScreen() {
 
             <Pressable
               style={styles.finishInsteadButton}
-              onPress={finish}
+              onPress={() => setShowFinishSheet(true)}
             >
               <Square size={14} color="#475569" fill="#475569" />
               <Text style={styles.finishInsteadText}>
@@ -559,6 +561,22 @@ export default function ClockScreen() {
           />
         </View>
       </ScrollView>
+
+      <FinishShiftSheet
+        visible={showFinishSheet}
+        jobTitle={job.title ?? "Your shift"}
+        checkedInAt={workerJobDetails.checkedInAt!}
+        scheduledEnd={job.endTime}
+        workedSeconds={Math.max(elapsedSeconds - breakSeconds, 0)}
+        breakSeconds={breakSeconds}
+        breaksTaken={breaksList.length}
+        onBreak={clockState === "break"}
+        onCancel={() => setShowFinishSheet(false)}
+        onConfirm={() => {
+          setShowFinishSheet(false);
+          finish();
+        }}
+      />
     </SafeAreaView>
   );
 }
