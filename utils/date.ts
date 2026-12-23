@@ -43,3 +43,15 @@ export function formatDate(date: string | Date | undefined, pattern = "ddd, D MM
     if (!date) return "Date TBC"
     return dayjs(date).format(pattern)
 }
+
+// For a shift's calendar day (job.date / shift.date) — NOT for real moments
+// in time like claimedAt or deadlines (use formatDate for those). The server
+// stores the shift day as UTC midnight ("2026-11-11T00:00:00.000Z"); read in
+// the phone's local time, anywhere behind UTC (e.g. the US) that's still the
+// evening before, so the shift showed a day early. Keeping only the Y-M-D
+// part makes dayjs read it as that calendar day in any timezone.
+export function formatShiftDate(date: string | Date | undefined, pattern = "ddd, D MMM"): string {
+    if (!date) return "Date TBC"
+    const ymd = (typeof date === "string" ? date : date.toISOString()).slice(0, 10)
+    return dayjs(ymd).format(pattern)
+}

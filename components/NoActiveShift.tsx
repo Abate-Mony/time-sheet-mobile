@@ -1,5 +1,5 @@
 import { openJob } from "@/utils/openJob";
-import { formatDate } from "@/utils/date"
+import { formatShiftDate } from "@/utils/date"
 import { useRouter } from "expo-router"
 import { ArrowRight, Briefcase, Calendar, Clock } from "lucide-react-native"
 import Animated, { FadeInDown } from "react-native-reanimated"
@@ -42,8 +42,7 @@ export function NoActiveShift({ nextShift }: { nextShift?: NextShift }) {
 
           <Text style={styles.nextShiftTitle}>{nextShift.title}</Text>
           <Text style={styles.nextShiftMeta}>
-            {/* date is UTC midnight of the shift day — use its own Y-M-D so phones behind UTC don't show the day before */}
-            {formatDate(nextShift.date?.slice(0, 10))} · {nextShift.startTime} · {nextShift.location}
+            {formatShiftDate(nextShift.date)} · {nextShift.startTime} · {nextShift.location}
           </Text>
 
           <View style={styles.viewShiftRow}>

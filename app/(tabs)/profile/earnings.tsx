@@ -1,6 +1,6 @@
 import { useTabBarClearance } from '@/hooks/useTabBarClearance';
 import customFetch from '@/utils/customFetch';
-import { formatDate, formatDuration } from '@/utils/date';
+import { formatShiftDate, formatDuration } from '@/utils/date';
 import { openJob } from "@/utils/openJob";
 import type { EarningsPeriod, EarningsResponse, EarningsShift } from '@/utils/types';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
@@ -108,8 +108,8 @@ export default function EarningsScreen() {
       onPress={() => openJob(s.job._id)}
     >
       <View style={styles.shiftDate}>
-        <Text style={styles.shiftDay}>{formatDate(s.job.date, 'ddd')}</Text>
-        <Text style={styles.shiftDayNum}>{formatDate(s.job.date, 'D')}</Text>
+        <Text style={styles.shiftDay}>{formatShiftDate(s.job.date, 'ddd')}</Text>
+        <Text style={styles.shiftDayNum}>{formatShiftDate(s.job.date, 'D')}</Text>
       </View>
       <View style={styles.flex1}>
         <Text style={styles.shiftTitle} numberOfLines={1}>

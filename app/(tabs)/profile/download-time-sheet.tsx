@@ -1,7 +1,7 @@
 import { useTabBarClearance } from '@/hooks/useTabBarClearance'
 import { getToken } from '@/utils/auth'
 import { BASE_URL } from '@/utils/customFetch'
-import { formatDate, formatDuration } from '@/utils/date'
+import { formatShiftDate, formatDuration } from '@/utils/date'
 import { getTimesheetSummary } from '@/utils/api-request-functions'
 import type { TimesheetPeriodType } from '@/utils/types'
 import { useQuery } from '@tanstack/react-query'
@@ -185,7 +185,7 @@ export default function DownloadTimeSheetScreen() {
                   <Text style={styles.shiftTitle} numberOfLines={1}>
                     {a.title || 'Shift'}
                   </Text>
-                  <Text style={styles.shiftDate}>{a.date ? formatDate(a.date, 'ddd, D MMM') : ''}</Text>
+                  <Text style={styles.shiftDate}>{a.date ? formatShiftDate(a.date, 'ddd, D MMM') : ''}</Text>
                 </View>
                 <Text style={styles.shiftMinutes}>{formatDuration(a.minutes)}</Text>
               </View>
