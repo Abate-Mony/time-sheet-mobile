@@ -14,7 +14,7 @@ import { AlertCircle, Bell, Calendar, ChevronRight, Clock, MapPin, Settings, Tim
 import { useCallback, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { formatDate } from "@/utils/date";
+import { formatShiftDate } from "@/utils/date";
 const UPCOMING_SHIFTS_LIMIT = 5
 
 dayjs.extend(isoWeek)
@@ -448,7 +448,7 @@ export default function DashboardScreen() {
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 8 }}>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
                       <Calendar size={12} color="#64748B" />
-                      <Text style={{ fontSize: 12, color: "#64748B" }}>{formatDate(job.date)}</Text>
+                      <Text style={{ fontSize: 12, color: "#64748B" }}>{formatShiftDate(job.date)}</Text>
                     </View>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
                       <Clock size={12} color="#64748B" />

@@ -1,6 +1,6 @@
 import { useTabBarClearance } from '@/hooks/useTabBarClearance'
 import { getMyClaims, withdrawOpenShiftClaim } from '@/utils/api-request-functions'
-import { formatDate } from '@/utils/date'
+import { formatDate, formatShiftDate } from '@/utils/date'
 import type { ClaimStatus, OpenShiftClaim } from '@/utils/types'
 import { useQuery } from '@tanstack/react-query'
 import { useRouter } from 'expo-router'
@@ -72,7 +72,7 @@ export default function MyClaimsScreen() {
 
         <View style={styles.metaRow}>
           <Calendar size={13} color="#64748B" />
-          <Text style={styles.metaText}>{formatDate(job.date)}</Text>
+          <Text style={styles.metaText}>{formatShiftDate(job.date)}</Text>
         </View>
         <View style={styles.metaRow}>
           <ClockIcon size={13} color="#64748B" />

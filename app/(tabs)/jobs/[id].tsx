@@ -14,7 +14,7 @@ import {
 import customFetch from "@/utils/customFetch";
 import { findCachedJob } from "@/utils/findCachedJob";
 import dayjs from "dayjs";
-import { formatDate, formatDuration, formatTimeUntil } from "@/utils/date";
+import { formatDate, formatShiftDate, formatDuration, formatTimeUntil } from "@/utils/date";
 import { buildMapUrl, MAP_SERVICES, type MapService } from "@/utils/mapLinks";
 import type { SingleJobResponse } from "@/utils/types";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -684,7 +684,7 @@ export default function JobDetailScreen() {
       {
         icon: CalendarDays,
         label: "Date",
-        value: formatDate(job.date),
+        value: formatShiftDate(job.date),
       },
     ]
     : [];

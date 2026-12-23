@@ -1,4 +1,4 @@
-import { formatDate, formatDuration } from '@/utils/date'
+import { formatShiftDate, formatDuration } from '@/utils/date'
 import { WorkerJob } from '@/utils/types'
 import { useRouter } from "expo-router"
 import { Calendar as CalendarIcon, CheckCircle2, Clock as ClockIcon, MapPin } from 'lucide-react-native'
@@ -39,7 +39,7 @@ export default function CompletedJobCard(job: WorkerJob) {
                 <View style={styles.metaRow}>
                     <View style={styles.metaItem}>
                         <CalendarIcon size={12} color="#94A3B8" />
-                        <Text style={styles.metaText}>{formatDate(job.date, "ddd, D MMM")}</Text>
+                        <Text style={styles.metaText}>{formatShiftDate(job.date, "ddd, D MMM")}</Text>
                     </View>
                     <View style={styles.metaItem}>
                         <ClockIcon size={12} color="#94A3B8" />

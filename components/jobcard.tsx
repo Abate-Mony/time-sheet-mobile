@@ -1,7 +1,7 @@
 import { getShiftTimezoneInfo, useShiftStartGate } from '@/hooks/shiftgate'
 import { useAuth } from '@/context/AuthContext'
 import { changeWorkerJobStaus } from '@/utils/api-request-functions'
-import { formatDate, formatDuration, formatTimeUntil } from '@/utils/date'
+import { formatShiftDate, formatDuration, formatTimeUntil } from '@/utils/date'
 import { WorkerJob } from '@/utils/types'
 import { useRouter } from "expo-router"
 import { AlertCircle, Briefcase, Calendar, ChevronRight, Clock as ClockIcon, MapPin, Timer, X } from 'lucide-react-native'
@@ -67,7 +67,7 @@ function DeclineModal({
                     <View style={styles.modalJobRecap}>
                         <Text style={styles.modalJobTitle} numberOfLines={1}>{job.title}</Text>
                         <Text style={styles.modalJobMeta}>
-                            {formatDate(job.date, "ddd, D MMM")} · {job.startTime} – {job.endTime}
+                            {formatShiftDate(job.date, "ddd, D MMM")} · {job.startTime} – {job.endTime}
                         </Text>
                         {!!job.location && (
                             <View style={styles.modalJobLocationRow}>
@@ -189,7 +189,7 @@ export default function JobCard(job: WorkerJob) {
                 <View style={styles.metaList}>
                     <View style={styles.metaRow}>
                         <Calendar size={13} color="#64748B" />
-                        <Text style={styles.metaText}>{formatDate(job.date)}</Text>
+                        <Text style={styles.metaText}>{formatShiftDate(job.date)}</Text>
                     </View>
                     <View style={styles.metaRow}>
                         <ClockIcon size={13} color="#64748B" />

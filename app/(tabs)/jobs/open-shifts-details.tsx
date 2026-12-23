@@ -1,7 +1,7 @@
 import { useTabBarClearance } from "@/hooks/useTabBarClearance";
 import { useOpenShifts } from "@/hooks/useOpenShifts";
 import { claimOpenShift, takeShiftGiveaway } from "@/utils/api-request-functions";
-import { formatDate, formatDuration } from "@/utils/date";
+import { formatShiftDate, formatDuration } from "@/utils/date";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { AlertCircle, CalendarClock } from "lucide-react-native";
 import { useState } from "react";
@@ -53,7 +53,7 @@ export default function OpenShiftDetailsScreen() {
     const lines = [
       shift.title,
       shift.client?.name,
-      `${formatDate(shift.date, "dddd, D MMM YYYY")} · ${shift.startTime}–${shift.endTime}`,
+      `${formatShiftDate(shift.date, "dddd, D MMM YYYY")} · ${shift.startTime}–${shift.endTime}`,
       shift.location,
       shift.payRate ? `£${shift.payRate}/hr` : undefined,
     ].filter(Boolean);
@@ -132,7 +132,7 @@ export default function OpenShiftDetailsScreen() {
           {!!shift.client?.name && <Text style={styles.subtitle}>{shift.client.name}</Text>}
 
           <View style={styles.metaRow}>
-            <Text style={styles.metaText}>{formatDate(shift.date, "dddd, D MMM YYYY")}</Text>
+            <Text style={styles.metaText}>{formatShiftDate(shift.date, "dddd, D MMM YYYY")}</Text>
             <Text style={styles.metaText}>•</Text>
             <Text style={styles.metaText}>
               {shift.startTime} – {shift.endTime}

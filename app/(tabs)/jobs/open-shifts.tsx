@@ -1,7 +1,7 @@
 import { useTabBarClearance } from '@/hooks/useTabBarClearance'
 import { useOpenShifts } from '@/hooks/useOpenShifts'
 import { claimOpenShift, takeShiftGiveaway } from '@/utils/api-request-functions'
-import { formatDate } from '@/utils/date'
+import { formatShiftDate } from '@/utils/date'
 import type { Job } from '@/utils/types'
 import { useRouter } from 'expo-router'
 import { AlertCircle, Calendar, CalendarClock, ChevronRight, Clock as ClockIcon, MapPin } from 'lucide-react-native'
@@ -77,7 +77,7 @@ export default function OpenShiftsScreen() {
 
               <View style={styles.metaRow}>
                 <Calendar size={13} color="#64748B" />
-                <Text style={styles.metaText}>{formatDate(shift.date)}</Text>
+                <Text style={styles.metaText}>{formatShiftDate(shift.date)}</Text>
               </View>
               <View style={styles.metaRow}>
                 <ClockIcon size={13} color="#64748B" />
