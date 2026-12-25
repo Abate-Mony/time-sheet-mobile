@@ -15,6 +15,8 @@ export interface WorkerMonthlyStats {
 
 export interface WorkerDashboardStats {
     success: boolean;
+    /** Effective worker target; absent on older backend releases. */
+    weeklyHoursTarget?: number;
 
     jobStats: Record<
         AssignmentStatus,
