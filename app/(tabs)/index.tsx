@@ -20,7 +20,6 @@ const UPCOMING_SHIFTS_LIMIT = 5
 dayjs.extend(isoWeek)
 dayjs.extend(utc)
 
-const WEEKLY_TARGET_HOURS = 40
 const DAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"]
 // A shift the worker hasn't accepted yet (still "pending"), or one that was
 // declined/cancelled, isn't a real commitment — it must never count toward
@@ -35,6 +34,7 @@ export default function DashboardScreen() {
 
   const { data: stats, refetch: refetchStats } = useQuery(workerDashboardstats())
   const monthly = stats?.monthly
+  const weeklyHoursTarget = stats?.weeklyHoursTarget ?? 40
 
   const weekStart = useMemo(() => dayjs().startOf("isoWeek"), [])
   const weekStartKey = weekStart.format("YYYY-MM-DD")
@@ -377,26 +377,26 @@ export default function DashboardScreen() {
               }}
             >
               <View>
-                <Text style={{ fontSize: 12, color: "#64748B" }}>Total this week</Text>
+                <Text style={{ fontSize: 12, color: "#64748B" }}>Scheduled this week</Text>
                 <Text style={{ fontSize: 18, fontWeight: "700", color: "#0F172A", marginTop: 2 }}>
-                  {hoursThisWeek.toFixed(hoursThisWeek % 1 ? 1 : 0)}h <Text style={{ fontSize: 14, fontWeight: "400", color: "#94A3B8" }}>/ {WEEKLY_TARGET_HOURS}h target</Text>
+                  {hoursThisWeek.toFixed(hoursThisWeek % 1 ? 1 : 0)}h <Text style={{ fontSize: 14, fontWeight: "400", color: "#94A3B8" }}>{weeklyHoursTarget > 0 ? `/ ${weeklyHoursTarget}h target` : " · No target"}</Text>
                 </Text>
               </View>
-              <View style={{ flex: 1, maxWidth: 120, marginLeft: 16 }}>
+              {weeklyHoursTarget > 0 && <View style={{ flex: 1, maxWidth: 120, marginLeft: 16 }}>
                 <View style={{ height: 8, backgroundColor: "#F1F5F9", borderRadius: 4, overflow: "hidden" }}>
                   <View
                     style={{
                       height: "100%",
                       backgroundColor: "#1E3A5F",
                       borderRadius: 4,
-                      width: `${Math.min(100, (hoursThisWeek / WEEKLY_TARGET_HOURS) * 100)}%`,
+                      width: `${Math.min(100, (hoursThisWeek / weeklyHoursTarget) * 100)}%`,
                     }}
                   />
                 </View>
                 <Text style={{ fontSize: 10, color: "#94A3B8", marginTop: 4, textAlign: "right" }}>
-                  {Math.round((hoursThisWeek / WEEKLY_TARGET_HOURS) * 100)}%
+                  {Math.round((hoursThisWeek / weeklyHoursTarget) * 100)}%
                 </Text>
-              </View>
+              </View>}
             </View>
           </View>
         </View>
