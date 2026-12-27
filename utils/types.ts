@@ -327,6 +327,15 @@ export interface JobAssignment {
   missedShiftReviewNote?: string
   missedShiftApprovedStartTime?: string
   missedShiftApprovedEndTime?: string
+
+  // ── Manual adjustment ────────────────────────────────────────────────
+  // A manager recorded the hours by hand (web "Record hours"). On a missed
+  // shift this counts as the review, even on shifts adjusted before the
+  // backend started closing the review itself.
+  manuallyAdjusted?: boolean
+  adjustedBy?: { _id: string; fullname: string } | string | null
+  adjustedAt?: string | null
+  adjustmentReason?: string
 }
 
 export type MissedShiftReviewStatus = "none" | "pending" | "approved" | "declined"

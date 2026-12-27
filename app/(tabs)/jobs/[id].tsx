@@ -268,6 +268,14 @@ function MissedShiftRequestModal({
   );
 }
 
+// A manager recorded this shift's hours by hand. That settles a missed
+// shift even when the review fields were never closed (shifts adjusted
+// before the backend started doing it), so the worker isn't asked to
+// request a review for a shift that's already on their timesheet.
+function isRecordedByManager(assignment: { manuallyAdjusted?: boolean; checkedInAt?: string; checkedOutAt?: string }) {
+  return !!assignment.manuallyAdjusted && !!assignment.checkedInAt && !!assignment.checkedOutAt;
+}
+
 // Computes and renders whichever of the 5 missed-shift states applies right
 // now (Main/Pending/Approved/Declined/Closed) — a pure function of
 // assignment fields + the current time, not separate screens, since a
@@ -288,14 +296,23 @@ function MissedShiftCard({
 }) {
   const reviewStatus = assignment.missedShiftReviewStatus ?? "none";
   const deadline = assignment.missedShiftReviewDeadline ? new Date(assignment.missedShiftReviewDeadline) : null;
-  const isClosed = !!deadline && new Date() > deadline && reviewStatus !== "approved";
+  const recordedByManager = isRecordedByManager(assignment);
+  const isClosed = !!deadline && new Date() > deadline && reviewStatus !== "approved" && !recordedByManager;
 
-  if (reviewStatus === "approved") {
-    const approvedStart = assignment.missedShiftApprovedStartTime;
-    const approvedEnd = assignment.missedShiftApprovedEndTime;
+  if (reviewStatus === "approved" || recordedByManager) {
+    const approvedStart = assignment.missedShiftApprovedStartTime
+      ?? (assignment.checkedInAt ? formatDate(assignment.checkedInAt, "HH:mm") : undefined);
+    const approvedEnd = assignment.missedShiftApprovedEndTime
+      ?? (assignment.checkedOutAt ? formatDate(assignment.checkedOutAt, "HH:mm") : undefined);
     const requestedStart = assignment.missedShiftRequestedStartTime;
     const requestedEnd = assignment.missedShiftRequestedEndTime;
-    const timesChanged = approvedStart !== requestedStart || approvedEnd !== requestedEnd;
+    // The worker never sent hours: the manager recorded them directly.
+    const neverRequested = !requestedStart;
+    const timesChanged = !neverRequested && (approvedStart !== requestedStart || approvedEnd !== requestedEnd);
+    const reviewer = assignment.missedShiftReviewedBy
+      ?? (typeof assignment.adjustedBy === "object" ? assignment.adjustedBy : null);
+    const reviewedAt = assignment.missedShiftReviewedAt ?? assignment.adjustedAt;
+    const note = assignment.missedShiftReviewNote || assignment.adjustmentReason;
     return (
       <View style={[styles.missedShiftCard, { backgroundColor: "#ECFDF5", borderColor: "#A7F3D0" }]}>
         <View style={styles.missedShiftCardHeader}>
@@ -307,7 +324,7 @@ function MissedShiftCard({
               Hours approved{assignment.approvedMinutes != null ? ` · ${formatDuration(assignment.approvedMinutes)} recorded` : ""}
             </Text>
             <Text style={[styles.missedShiftCardBody, { color: "#065F46" }]}>
-              {timesChanged ? "Your manager changed the time. " : ""}These hours are now on your timesheet.
+              {neverRequested ? "Your manager recorded these hours. " : timesChanged ? "Your manager changed the time. " : ""}These hours are now on your timesheet.
             </Text>
           </View>
         </View>
@@ -322,19 +339,19 @@ function MissedShiftCard({
             <Text style={styles.missedShiftDlLabel}>Approved</Text>
             <Text style={styles.missedShiftDlValue}>{approvedStart}–{approvedEnd}</Text>
           </View>
-          {!!assignment.missedShiftReviewedBy && (
+          {!!reviewer && (
             <View style={styles.missedShiftDlRow}>
               <Text style={styles.missedShiftDlLabel}>By</Text>
               <Text style={styles.missedShiftDlValue}>
-                {assignment.missedShiftReviewedBy.fullname}
-                {assignment.missedShiftReviewedAt ? ` · ${formatDate(assignment.missedShiftReviewedAt, "ddd D MMM, HH:mm")}` : ""}
+                {reviewer.fullname}
+                {reviewedAt ? ` · ${formatDate(reviewedAt, "ddd D MMM, HH:mm")}` : ""}
               </Text>
             </View>
           )}
         </View>
-        {!!assignment.missedShiftReviewNote && (
+        {!!note && (
           <Text style={[styles.missedShiftCardBody, { color: "#065F46" }]}>
-            <Text style={{ fontWeight: "700" }}>Manager note: </Text>{assignment.missedShiftReviewNote}
+            <Text style={{ fontWeight: "700" }}>Manager note: </Text>{note}
           </Text>
         )}
       </View>
@@ -603,7 +620,9 @@ export default function JobDetailScreen() {
   // Missed shift (never clocked in at all) — see markMissedShifts.ts on
   // the backend. missedShiftDetectedAt being set is the actual signal;
   // job.status stays "accepted" the whole time, nothing else moves it.
-  const isMissedShift = !!assignment?.missedShiftDetectedAt && assignment.missedShiftReviewStatus !== "approved";
+  const isMissedShift = !!assignment?.missedShiftDetectedAt
+    && assignment.missedShiftReviewStatus !== "approved"
+    && !isRecordedByManager(assignment);
   const [showMissedShiftRequest, setShowMissedShiftRequest] = useState(false);
   const [isSubmittingMissedShift, setIsSubmittingMissedShift] = useState(false);
   const [isWithdrawingMissedShift, setIsWithdrawingMissedShift] = useState(false);
