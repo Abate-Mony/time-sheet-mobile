@@ -88,7 +88,12 @@ export default function ClockScreen() {
   const [showNote, setShowNote] = useState(false);
   const [isBreakActionLoading, setIsBreakActionLoading] = useState(false);
   const [showFinishSheet, setShowFinishSheet] = useState(false);
+  // Summary shown after clocking out, until the worker taps Done. It belongs
+  // to one shift: this tab stays mounted, so without the job id a summary
+  // from an earlier shift used to reappear on the next shift's clock screen.
   const [doneSnapshot, setDoneSnapshot] = useState<{
+    jobId: string;
+    jobTitle: string;
     elapsedSeconds: number;
     breakSeconds: number;
     breaksTaken: number;
@@ -179,6 +184,110 @@ export default function ClockScreen() {
     };
   }, [job]);
 
+  // A summary for a different shift than the one now running is stale.
+  const summary = doneSnapshot && (!job || job._id === doneSnapshot.jobId) ? doneSnapshot : null;
+  // Another shift is running now: forget the old summary for good, so it
+  // can't come back once that shift ends some other way.
+  if (doneSnapshot && job && job._id !== doneSnapshot.jobId) setDoneSnapshot(null);
+
+  const closeSummary = () => {
+    setDoneSnapshot(null);
+    setNote("");
+    setShowNote(false);
+    router.replace("/(tabs)");
+  };
+
+  function renderSummary(snap: NonNullable<typeof doneSnapshot>) {
+    return (
+      <SafeAreaView edges={["top"]} style={styles.screen}>
+        <ScrollView
+          contentContainerStyle={[styles.content, { paddingBottom: tabBarClearance }]}
+        >
+          <View style={styles.completeCard}>
+            <View style={styles.completeHeader}>
+              <View style={styles.completeIcon}>
+                <CheckCircle2 size={32} color="#FFFFFF" />
+              </View>
+
+              <Text style={styles.completeTitle}>
+                Shift Complete!
+              </Text>
+
+              <Text style={styles.completeSubtitle}>
+                {snap.jobTitle.split("—")[0]?.trim()}
+              </Text>
+            </View>
+
+            <View style={styles.completeBody}>
+              <View style={styles.statsRow}>
+                <StatCard
+                  label="Total Time"
+                  value={formatSecondsAsDuration(
+                    snap.elapsedSeconds
+                  )}
+                />
+                <StatCard
+                  label="Break Time"
+                  value={formatSecondsAsDuration(
+                    snap.breakSeconds
+                  )}
+                />
+                <StatCard
+                  label="Breaks Taken"
+                  value={String(snap.breaksTaken)}
+                />
+              </View>
+
+              <View style={styles.infoBox}>
+                <Text style={styles.infoText}>
+                  ✓ Your hours have been recorded automatically and
+                  sent to your manager.
+                </Text>
+              </View>
+
+              <Pressable style={styles.outlineButton}>
+                <Camera size={16} color="#94A3B8" />
+                <Text style={styles.outlineButtonText}>
+                  Upload Site Photos
+                </Text>
+              </Pressable>
+
+              {!showNote ? (
+                <Pressable
+                  style={styles.outlineButton}
+                  onPress={() => setShowNote(true)}
+                >
+                  <FileText size={16} color="#94A3B8" />
+                  <Text style={styles.outlineButtonText}>
+                    Add a Note
+                  </Text>
+                </Pressable>
+              ) : (
+                <TextInput
+                  value={note}
+                  onChangeText={setNote}
+                  placeholder="Any notes for your manager..."
+                  placeholderTextColor="#94A3B8"
+                  multiline
+                  numberOfLines={4}
+                  textAlignVertical="top"
+                  style={styles.textArea}
+                />
+              )}
+
+              <Pressable
+                style={styles.primaryButton}
+                onPress={closeSummary}
+              >
+                <Text style={styles.primaryButtonText}>Done</Text>
+              </Pressable>
+            </View>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   if (isError) {
     return (
       <SafeAreaView edges={["top"]} style={styles.centered}>
@@ -188,6 +297,10 @@ export default function ClockScreen() {
         </Pressable>
       </SafeAreaView>
     );
+  }
+
+  if (summary) {
+    return renderSummary(summary);
   }
 
   if (!isLoading && data?.job === null) {
@@ -241,9 +354,7 @@ export default function ClockScreen() {
       )
       : 0;
 
-  const clockState: ClockState = doneSnapshot
-    ? "done"
-    : openBreak
+  const clockState: ClockState = openBreak
       ? "break"
       : "working";
 
@@ -275,106 +386,25 @@ export default function ClockScreen() {
   };
 
   const finish = async () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    setDoneSnapshot({
+    const snapshot = {
+      jobId: job._id!,
+      jobTitle: job.title ?? "",
       elapsedSeconds,
       breakSeconds,
       breaksTaken: breaksList.length,
-    });
-
-    await changeWorkerJobStaus(job._id!, "completed");
+    };
+    const result = await changeWorkerJobStaus(job._id!, "completed");
+    // Only celebrate once the clock-out has actually gone through (or been
+    // queued offline). If the server refused it, the worker is still on
+    // shift and the error toast says why — stay on the clock screen.
+    if (!result.success) {
+      await refetch();
+      return;
+    }
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setDoneSnapshot(snapshot);
   };
 
-  if (clockState === "done" && doneSnapshot) {
-    return (
-      <SafeAreaView edges={["top"]} style={styles.screen}>
-        <ScrollView
-          contentContainerStyle={[styles.content, { paddingBottom: tabBarClearance }]}
-        >
-          <View style={styles.completeCard}>
-            <View style={styles.completeHeader}>
-              <View style={styles.completeIcon}>
-                <CheckCircle2 size={32} color="#FFFFFF" />
-              </View>
-
-              <Text style={styles.completeTitle}>
-                Shift Complete!
-              </Text>
-
-              <Text style={styles.completeSubtitle}>
-                {job.title?.split("—")[0]?.trim()}
-              </Text>
-            </View>
-
-            <View style={styles.completeBody}>
-              <View style={styles.statsRow}>
-                <StatCard
-                  label="Total Time"
-                  value={formatSecondsAsDuration(
-                    doneSnapshot.elapsedSeconds
-                  )}
-                />
-                <StatCard
-                  label="Break Time"
-                  value={formatSecondsAsDuration(
-                    doneSnapshot.breakSeconds
-                  )}
-                />
-                <StatCard
-                  label="Breaks Taken"
-                  value={String(doneSnapshot.breaksTaken)}
-                />
-              </View>
-
-              <View style={styles.infoBox}>
-                <Text style={styles.infoText}>
-                  ✓ Your hours have been recorded automatically and
-                  sent to your manager.
-                </Text>
-              </View>
-
-              <Pressable style={styles.outlineButton}>
-                <Camera size={16} color="#94A3B8" />
-                <Text style={styles.outlineButtonText}>
-                  Upload Site Photos
-                </Text>
-              </Pressable>
-
-              {!showNote ? (
-                <Pressable
-                  style={styles.outlineButton}
-                  onPress={() => setShowNote(true)}
-                >
-                  <FileText size={16} color="#94A3B8" />
-                  <Text style={styles.outlineButtonText}>
-                    Add a Note
-                  </Text>
-                </Pressable>
-              ) : (
-                <TextInput
-                  value={note}
-                  onChangeText={setNote}
-                  placeholder="Any notes for your manager..."
-                  placeholderTextColor="#94A3B8"
-                  multiline
-                  numberOfLines={4}
-                  textAlignVertical="top"
-                  style={styles.textArea}
-                />
-              )}
-
-              <Pressable
-                style={styles.primaryButton}
-                onPress={() => router.replace("/(tabs)")}
-              >
-                <Text style={styles.primaryButtonText}>Done</Text>
-              </Pressable>
-            </View>
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    );
-  }
 
   return (
     <SafeAreaView edges={["top"]} style={styles.screen}>
