@@ -29,7 +29,11 @@ function getShiftWindow(date: string, startTime: string, endTime: string, tz: st
     // gives wrong instants on Hermes (real iPhones), see that file.
     const start = dayjs(zonedTimeToEpoch(dateStr, startTime, tz))
     let end = dayjs(zonedTimeToEpoch(dateStr, endTime, tz))
-    if (end.isBefore(start)) end = end.add(1, "day") // overnight shift
+    // End at or before start runs into the next day: overnight shifts, and
+    // 00:00–00:00 (or any same start/end), which is a full 24 hours. With
+    // only isBefore, a same-time shift ended the instant it started and
+    // showed "Shift window missed" all day.
+    if (!end.isAfter(start)) end = end.add(1, "day")
     return { start, end }
 }
 

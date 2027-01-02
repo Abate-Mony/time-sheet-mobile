@@ -173,7 +173,8 @@ export default function ClockScreen() {
     const scheduledStart = dayjs(`${today} ${job.startTime}`);
     let scheduledEnd = dayjs(`${today} ${job.endTime}`);
 
-    if (scheduledEnd.isBefore(scheduledStart)) {
+    // Same start and end (e.g. 00:00–00:00) is a full day, like overnight.
+    if (!scheduledEnd.isAfter(scheduledStart)) {
       scheduledEnd = scheduledEnd.add(1, "day");
     }
 
